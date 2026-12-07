@@ -14,3 +14,9 @@
 	path = lib/unity
 	url = git@github.com:ThrowTheSwitch/Unity.git
     ignore = dirty
+[submodule "pico-extras"]
+	path = lib/pico-extras
+	url = git@github.com:raspberrypi/pico-extras.git
+	shallow = true
+	branch = sdk-2.0.0
+	ignore = dirty

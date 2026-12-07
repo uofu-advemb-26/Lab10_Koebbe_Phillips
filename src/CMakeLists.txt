@@ -14,6 +14,7 @@ pico_enable_stdio_usb(hello_freertos 0)
 # Add the libraries to the build
 target_link_libraries(hello_freertos PRIVATE
   pico_stdlib
+  hardware_sleep
   pico_multicore
   pico_async_context_freertos
   FreeRTOS-Kernel-Heap4
