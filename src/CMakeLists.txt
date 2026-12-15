@@ -51,3 +51,16 @@ target_link_libraries(hello_sleep_alarm PRIVATE
     hardware_sleep
     )
 pico_add_extra_outputs(hello_sleep_alarm)
+
+# Dormant demo: pico-playground sleep/hello_dormant/hello_dormant_gpio.c (wakes on GPIO 10 rising edge)
+add_executable(hello_dormant_gpio
+    hello_dormant_gpio.c
+    sleep_extra.c
+    )
+pico_enable_stdio_uart(hello_dormant_gpio 1)
+pico_enable_stdio_usb(hello_dormant_gpio 0)
+target_link_libraries(hello_dormant_gpio PRIVATE
+    pico_stdlib
+    hardware_sleep
+    )
+pico_add_extra_outputs(hello_dormant_gpio)
