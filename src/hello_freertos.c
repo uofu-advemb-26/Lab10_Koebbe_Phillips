@@ -12,6 +12,8 @@
 #include "pico/stdlib.h"
 
 #define LED_PIN       15   // GP15, physical pin 20
+#define OUT_PIN       LED_PIN
+#define IN_PIN        14   // GP14, physical pin 19 (signal generator input)
 #define BLINK_DELAY_MS 500
 
 #define BLINK_TASK_PRIORITY   ( tskIDLE_PRIORITY + 1UL )
@@ -67,10 +69,40 @@ void busy_loop_with_thread( void )
                 NULL, BUSY_TASK_PRIORITY, NULL);
 }
 
+// GPIO interrupt handler: drives OUT_PIN to follow the edges seen on IN_PIN.
+static void irq_callback( uint gpio, uint32_t event_mask )
+{
+    if (gpio != IN_PIN) return;
+    if (event_mask & GPIO_IRQ_EDGE_RISE) {
+        gpio_put(OUT_PIN, true);
+    } else if (event_mask & GPIO_IRQ_EDGE_FALL) {
+        gpio_put(OUT_PIN, false);
+    }
+}
+
+// Configures IN_PIN as an edge-triggered interrupt that toggles OUT_PIN.
+void setup_gpio_interrupt( void )
+{
+    gpio_init(IN_PIN);
+    gpio_set_dir(IN_PIN, GPIO_IN);
+
+    gpio_init(OUT_PIN);
+    gpio_set_dir(OUT_PIN, GPIO_OUT);
+    gpio_put(OUT_PIN, gpio_get(IN_PIN));
+
+    gpio_set_irq_enabled_with_callback(IN_PIN,
+        GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true, irq_callback);
+}
+
 int main( void )
 {
-    blink_led_with_thread();
-    busy_loop_with_thread();
-    vTaskStartScheduler();
-    while (true) { }
+    // Previous activities:
+    // blink_led_with_thread();
+    // busy_loop_with_thread();
+    // vTaskStartScheduler();
+
+    setup_gpio_interrupt();
+    while (true) {
+        __wfi();   // sleep until the next interrupt
+    }
 }
