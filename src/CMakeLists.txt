@@ -37,3 +37,17 @@ find_program(PICOTOOL picotool)
 
 add_custom_target(flash ${PICOTOOL} load -f $<TARGET_FILE:hello_freertos> DEPENDS hello_freertos)
 add_custom_target(openocd_flash ${OPENOCD} -s ${OPENOCD_PATH} -f interface/cmsis-dap.cfg -f target/rp2040.cfg -c 'adapter speed 5000' -c program "$<TARGET_FILE:hello_freertos>" verify reset exit' DEPENDS hello_freertos)
+
+# Sleep demo: pico-playground sleep/hello_sleep/hello_sleep_alarm.c
+# sleep_extra.c vendors sleep_goto_sleep_for()/sleep_power_up() from newer pico-extras.
+add_executable(hello_sleep_alarm
+    hello_sleep_alarm.c
+    sleep_extra.c
+    )
+pico_enable_stdio_uart(hello_sleep_alarm 1)
+pico_enable_stdio_usb(hello_sleep_alarm 0)
+target_link_libraries(hello_sleep_alarm PRIVATE
+    pico_stdlib
+    hardware_sleep
+    )
+pico_add_extra_outputs(hello_sleep_alarm)
