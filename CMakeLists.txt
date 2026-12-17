@@ -29,8 +29,7 @@ elseif(DEFINED ENV{UNITY_PATH})
 # Defined in an environment variable
     set(UNITY_PATH $ENV{UNITY_PATH})
 else()
-# Default to the submodule
-    set(UNITY_PATH lib/unity)
+    set(UNITY_PATH ${CMAKE_CURRENT_SOURCE_DIR}/lib/unity)
 endif()
 
 if (DEFINED PICO_EXTRAS_PATH)
@@ -67,9 +66,6 @@ include(${PICO_EXTRAS_PATH}/external/pico_extras_import.cmake)
 # This imports the library configuration for FreeRTOS
 include(${FREERTOS_PATH}/portable/ThirdParty/GCC/RP2040/FreeRTOS_Kernel_import.cmake)
 
-# This sets up the unity library. They don't provide a library export, so it's defined locally.
-include(unity.cmake)
-
 # This defines your project name, you can name it anything you want.
 project(myproject C CXX ASM)
 
@@ -89,5 +85,13 @@ include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
 add_subdirectory(src)
 
 # The test configuration is inside the test directory.
+get_filename_component(lab_unity_dir "${UNITY_PATH}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+set(lab_build_testing_default OFF)
+if(EXISTS "${lab_unity_dir}/src/unity.c")
+    set(lab_build_testing_default ON)
+endif()
+option(BUILD_TESTING "Build the Unity test firmware" ${lab_build_testing_default})
 include(CTest)
-add_subdirectory(test)
+if(BUILD_TESTING)
+    add_subdirectory(test)
+endif()

@@ -13,7 +13,7 @@
 
 #define LED_PIN       15   // GP15, physical pin 20
 #define OUT_PIN       LED_PIN
-#define IN_PIN        14   // GP14, physical pin 19 (signal generator input)
+#define IN_PIN        14   // GP14, physical pin 19
 #define BLINK_DELAY_MS 500
 
 #define BLINK_TASK_PRIORITY   ( tskIDLE_PRIORITY + 1UL )
@@ -22,7 +22,7 @@
 #define BUSY_TASK_PRIORITY    ( tskIDLE_PRIORITY + 1UL )
 #define BUSY_TASK_STACK_SIZE  configMINIMAL_STACK_SIZE
 
-// FreeRTOS task: toggles the LED every BLINK_DELAY_MS.
+/** @brief Toggle the LED every BLINK_DELAY_MS from a FreeRTOS task. */
 static void blink_task( __unused void *params )
 {
     gpio_init(LED_PIN);
@@ -36,14 +36,14 @@ static void blink_task( __unused void *params )
     }
 }
 
-// Creates the blink thread. Call before vTaskStartScheduler().
+/** @brief Create the blink task before starting the scheduler. */
 void blink_led_with_thread( void )
 {
     xTaskCreate(blink_task, "BlinkThread", BLINK_TASK_STACK_SIZE,
                 NULL, BLINK_TASK_PRIORITY, NULL);
 }
 
-// Tight multiply/add loop that never yields, to keep the CPU at 100%.
+/** @brief Keep the CPU busy with a continuous arithmetic loop. */
 void busy_loop( void )
 {
     while (1) {
@@ -57,19 +57,20 @@ void busy_loop( void )
     }
 }
 
+/** @brief Run the busy loop as a FreeRTOS task. */
 static void busy_task( __unused void *params )
 {
     busy_loop();
 }
 
-// Creates the busy-loop thread. Call before vTaskStartScheduler().
+/** @brief Create the busy loop task before starting the scheduler. */
 void busy_loop_with_thread( void )
 {
     xTaskCreate(busy_task, "BusyThread", BUSY_TASK_STACK_SIZE,
                 NULL, BUSY_TASK_PRIORITY, NULL);
 }
 
-// GPIO interrupt handler: drives OUT_PIN to follow the edges seen on IN_PIN.
+/** @brief Update the output pin when the input pin changes. */
 static void irq_callback( uint gpio, uint32_t event_mask )
 {
     if (gpio != IN_PIN) return;
@@ -80,7 +81,7 @@ static void irq_callback( uint gpio, uint32_t event_mask )
     }
 }
 
-// Configures IN_PIN as an edge-triggered interrupt that toggles OUT_PIN.
+/** @brief Set up the GPIO pins and enable input edge interrupts. */
 void setup_gpio_interrupt( void )
 {
     gpio_init(IN_PIN);
@@ -94,6 +95,7 @@ void setup_gpio_interrupt( void )
         GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true, irq_callback);
 }
 
+/** @brief Set up the GPIO demo and wait for interrupts. */
 int main( void )
 {
     // Previous activities:
