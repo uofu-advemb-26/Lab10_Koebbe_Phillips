@@ -1,14 +1,6 @@
 #ifndef UNITY_CONFIG_H
 #define UNITY_CONFIG_H
 
-#ifndef NULL
-#ifndef __cplusplus
-#define NULL (void*)0
-#else
-#define NULL 0
-#endif
-#endif
-
 #ifdef __cplusplus
 extern "C"
 {
